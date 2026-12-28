@@ -1,28 +1,32 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heraldis AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
 <style>
-:root{--bg:#0b1630;--panel:#132246;--line:#2a3d6b;--text:#eef2fb;--mute:#a9b6d3;--emas:#d9b45f;--alnitak:#d9b45f;--alnilam:#4c9dff;--mintaka:#e05a5a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
-main,header{max-width:900px;margin:auto;padding:12px 16px}h1{font:600 26px Georgia,serif;margin:4px 0}
-h1 i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;background:var(--alnitak);box-shadow:14px -4px var(--alnilam),28px -8px var(--mintaka)}
-button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
-button{cursor:pointer}button.on{border-color:var(--emas);color:var(--emas)}:focus-visible{outline:2px solid var(--emas)}
-.baris{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.baris .isi{flex:1;min-width:0}
-.pesan{white-space:pre-wrap;padding:10px 14px;border-radius:10px;margin:8px 0;background:var(--panel)}.pesan.saya{margin-left:15%;background:#1e3666}
-.kartu{border-left:4px solid var(--c);background:var(--panel);padding:10px 14px;margin:8px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.grid .kartu{margin:0}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;overflow-wrap:anywhere}small{color:var(--mute)}[hidden]{display:none!important}
+:root{color-scheme:dark;--emas:#f0cf7a;--alnitak:#f0cf7a;--alnilam:#6db1ff;--mintaka:#ff7b8e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#f6f1ff;font:16px/1.55 system-ui,sans-serif;background:linear-gradient(150deg,#14062e,#3b1670 48%,#7a2fa8) fixed}
+button,input,select,textarea,.kartu,.pesan,nav{background:#ffffff14;border:1px solid #ffffff30;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px}
+button,input,select,textarea{font:inherit;color:inherit;padding:10px 14px;max-width:100%}option{background:#2b1054}button{cursor:pointer}button.on{border-color:var(--emas);color:var(--emas)}:focus-visible{outline:2px solid var(--emas)}
+#tombol{position:fixed;top:12px;left:12px;z-index:3;font-size:22px;padding:4px 14px}
+nav{position:fixed;inset:0 auto 0 0;width:min(280px,85vw);padding:72px 14px 14px;display:flex;flex-direction:column;gap:10px;z-index:2;border-radius:0 20px 20px 0;background:#1d0a3ed9;transform:translateX(-105%);visibility:hidden;transition:.3s;overflow:auto}nav.buka{transform:none;visibility:visible}
+main{max-width:860px;margin:auto;padding:72px 16px 110px}
+.baris{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.isiLebar,.baris .isi{flex:1;min-width:0}
+.sambut{text-align:center}.sambut svg{width:clamp(110px,26vw,170px);filter:drop-shadow(0 0 28px #b77cff99)}.sambut h1{font:600 clamp(24px,6vw,40px) Georgia,serif;margin:8px 0}#kai{width:min(230px,60vw);display:block;margin:auto}.mulai .sambut{display:none}
+#f{position:fixed;left:50%;translate:-50%;bottom:10px;width:min(828px,calc(100% - 24px));flex-wrap:nowrap;margin:0}#f input{background:#2b1054d9}
+.pesan{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 16px;margin:10px 0}.pesan.saya{margin-left:15%;background:#a45be04d}
+.kartu{border-left:4px solid var(--c,#c79bff);padding:12px 16px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.grid .kartu{margin:0}.kartu p{white-space:pre-wrap}a{color:var(--emas)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ffffff30;padding:6px;text-align:left;overflow-wrap:anywhere}[hidden]{display:none!important}
 </style></head><body>
-<header><h1>Heraldis AI<i></i></h1><nav class="baris"><button data-tab="chat">Chat</button><button data-tab="panel">Data negara</button><button data-tab="tulis">Pembuat teks</button></nav></header>
+<button id="tombol" aria-label="Menu" aria-expanded="false">☰</button>
+<nav id="nav" data-lenis-prevent><button data-tab="chat">Chat</button><button data-tab="panel">Data negara</button><button data-tab="arsip">Arsip Kekaisaran</button><button data-tab="tulis">Pembuat teks</button><button id="baru">Percakapan baru</button><input id="cari" placeholder="Cari di riwayat"><select id="daftar" aria-label="Riwayat percakapan"></select><button id="hapus">Hapus</button></nav>
 <main>
-<section id="chat"><div class="baris"><select id="daftar" class="isi" aria-label="Percakapan"></select><button id="baru">Percakapan baru</button><button id="hapus">Hapus</button></div>
-<input id="cari" placeholder="Cari di riwayat" style="width:100%"><div id="isi"></div>
-<form id="f" class="baris"><input id="q" class="isi" maxlength="500" placeholder="Tanya Kai soal negara, ekonomi, atau arsip"><button>Kirim</button></form></section>
-<section id="panel" hidden><div class="baris"><input id="filter" class="isi" placeholder="Cari nama negara atau divisi"></div>
-<div class="baris"><select id="a" class="isi" aria-label="Negara pertama"></select><select id="b" class="isi" aria-label="Negara kedua"></select></div><div id="banding"></div><div id="kartu" class="grid"></div></section>
+<section id="chat"><div class="sambut"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#g)" stroke-width="2"/><path fill="url(#g)" d="M50 8l7 30 22-17-17 22 30 7-30 7 17 22-22-17-7 30-7-30-22 17 17-22-30-7 30-7-17-22 22 17z"/><g fill="#3b1670"><circle cx="43" cy="55" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="57" cy="45" r="3"/></g></svg><h1>Welcome to HERALDIS AI</h1><img id="kai" src="kai.png" alt="Kai, maskot Heraldis"></div><div id="isi"></div>
+<form id="f" class="baris"><input id="q" class="isi" maxlength="500" placeholder="Tanya Kai"><button>Kirim</button></form></section>
+<section id="panel" hidden><div class="baris"><input id="filter" class="isi" placeholder="Cari nama negara atau divisi"></div><div class="baris"><select id="a" class="isi" aria-label="Negara pertama"></select><select id="b" class="isi" aria-label="Negara kedua"></select></div><div id="banding"></div><div id="kartu" class="grid"></div></section>
+<section id="arsip" hidden><div class="baris"><input id="cariArsip" class="isi" placeholder="Cari dekret, peraturan, titah"></div><div id="daftarArsip">Memuat arsip…</div></section>
 <section id="tulis" hidden><div class="baris"><select id="jenis" aria-label="Jenis teks"><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato negara</option></select></div>
 <textarea id="topik" rows="3" maxlength="500" style="width:100%" placeholder="Contoh: pidato pemimpin Republic of Costa tentang pembangunan"></textarea>
-<div class="baris"><button id="buat">Buat draf</button><button id="salin">Salin</button></div><small>Hasilnya draf buatan AI, periksa sebelum dipakai.</small><div id="hasil" class="pesan" hidden></div></section>
+<div class="baris"><button id="buat">Buat draf</button><button id="salin">Salin</button></div><small style="display:block">Hasilnya draf buatan AI, periksa sebelum dipakai.</small><div id="hasil" class="pesan" hidden></div></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@11.13.5/dist/motion.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),el=(tag,teks,cls)=>{const e=document.createElement(tag);e.textContent=teks??'';if(cls)e.className=cls;return e};
 let chats=[];try{chats=JSON.parse(localStorage.getItem('heraldis'))||[]}catch{}
@@ -31,12 +35,12 @@ const simpan=()=>{try{localStorage.setItem('heraldis',JSON.stringify(chats))}cat
 function baru(){aktif={judul:'Percakapan baru',p:[]};chats.unshift(aktif);simpan();gambar()}
 function gambar(){const c=$('#cari').value.toLowerCase(),d=$('#daftar');d.replaceChildren();
  chats.forEach((x,i)=>{if(x!==aktif&&c&&!x.p.some(m=>m.t.toLowerCase().includes(c)))return;const o=el('option',x.judul);o.value=i;o.selected=x===aktif;d.append(o)});
- $('#isi').replaceChildren(...aktif.p.map(m=>{const v=el('div',m.t,'pesan'+(m.r==='saya'?' saya':''));if(m.r==='kai'){const s=el('button','Salin');s.onclick=()=>{navigator.clipboard.writeText(m.t);s.textContent='Tersalin'};v.append(el('br'),s)}return v}))}
+ document.body.classList.toggle('mulai',aktif.p.length>0);$('#isi').replaceChildren(...aktif.p.map(m=>{const v=el('div',m.t,'pesan'+(m.r==='saya'?' saya':''));if(m.r==='kai'){const s=el('button','Salin');s.onclick=()=>{navigator.clipboard.writeText(m.t);s.textContent='Tersalin'};v.append(el('br'),s)}return v}))}
 async function minta(body){try{const r=await fetch('/api/kai',{method:'POST',body:JSON.stringify(body)});return(await r.json()).teks}catch{return'Tidak tersambung. Periksa internet lalu coba lagi.'}}
 $('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim(),k=$('#f button');if(!q||k.disabled)return;const c=aktif,riwayat=c.p.slice(-4);
  if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:q});$('#q').value='';k.disabled=true;gambar();
  c.p.push({r:'kai',t:await minta({q,riwayat})});k.disabled=false;simpan();gambar()};
-$('#baru').onclick=baru;$('#cari').oninput=gambar;$('#daftar').onchange=e=>{aktif=chats[e.target.value];gambar()};
+$('#baru').onclick=()=>{baru();$('[data-tab=chat]').click()};$('#cari').oninput=gambar;$('#daftar').onchange=e=>{aktif=chats[e.target.value];gambar();$('[data-tab=chat]').click()};
 $('#hapus').onclick=e=>{const b=e.target;if(b.textContent==='Hapus'){b.textContent='Yakin hapus?';return}b.textContent='Hapus';chats=chats.filter(x=>x!==aktif);aktif=chats[0];aktif?(simpan(),gambar()):baru()};
 $('#buat').onclick=async()=>{const q=$('#topik').value.trim(),h=$('#hasil');if(!q)return;h.hidden=false;h.textContent='Kai sedang menulis…';$('#buat').disabled=true;h.textContent=await minta({q,jenis:$('#jenis').value});$('#buat').disabled=false};
 $('#salin').onclick=()=>navigator.clipboard.writeText($('#hasil').textContent);
@@ -47,6 +51,19 @@ function banding(){const[x,y]=['#a','#b'].map(s=>data.negara[$(s).value]);const 
 async function panel(){if(data)return;$('#kartu').textContent='Memuat data…';try{const r=await fetch('/api/data');if(!r.ok)throw 0;data=await r.json()}catch{$('#kartu').textContent='Data website belum bisa dibaca. Buka tab ini lagi nanti.';return}
  ['#a','#b'].forEach((s,i)=>{$(s).replaceChildren(...data.negara.map((c,n)=>{const o=el('option',c.nama);o.value=n;o.selected=n===i;return o}));$(s).onchange=banding});banding();kartu()}
 $('#filter').oninput=()=>data&&kartu();
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.tab);if(b.dataset.tab==='panel')panel()});
-$('[data-tab]').click();aktif?gambar():baru();
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=async()=>{menu(false);scrollTo(0,0);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.tab);const t=b.dataset.tab;if(t==='panel'||t==='arsip'){await panel();if(t==='arsip'&&data)arsip()}muncul()});
+const menu=b=>{$('#nav').classList.toggle('buka',b);$('#tombol').setAttribute('aria-expanded',b)};
+$('#tombol').onclick=()=>menu(!$('#nav').classList.contains('buka'));
+document.addEventListener('keydown',e=>e.key==='Escape'&&menu(false));
+document.addEventListener('click',e=>{if(!e.target.closest('#nav,#tombol'))menu(false)});
+const R=matchMedia('(prefers-reduced-motion: reduce)').matches,G=window.gsap,M=window.Motion;
+let lenis;
+if(window.Lenis&&!R){lenis=new Lenis();if(G&&window.ScrollTrigger){G.registerPlugin(ScrollTrigger);lenis.on('scroll',ScrollTrigger.update);G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0)}else requestAnimationFrame(function f(t){lenis.raf(t);requestAnimationFrame(f)})}
+function muncul(){if(!G||!window.ScrollTrigger||R)return;ScrollTrigger.getAll().forEach(x=>x.kill());ScrollTrigger.batch('section:not([hidden]) .kartu',{start:'top 95%',once:true,onEnter:l=>G.from(l,{y:24,opacity:0,stagger:.05})});ScrollTrigger.refresh()}
+if(G&&!R)G.from('.sambut>*',{y:30,opacity:0,duration:.8,stagger:.12});
+if(M&&!R){M.animate('#kai',{y:[0,-10,0]},{duration:3.5,repeat:Infinity});document.querySelectorAll('nav button,form button').forEach(b=>{b.onpointerenter=()=>M.animate(b,{scale:1.04},{duration:.15});b.onpointerleave=()=>M.animate(b,{scale:1},{duration:.15})})}
+let arsipSiap;
+function arsip(){const t=$('#cariArsip').value.toLowerCase();$('#daftarArsip').replaceChildren(...data.arsip.filter(a=>(a.judul+' '+a.ringkas+' '+a.isi).toLowerCase().includes(t)).map(a=>{const k=el('details','','kartu');k.append(el('summary',a.judul),el('p',a.isi||a.ringkas));if(a.tautan){const l=el('a','Buka dokumen asli');l.href=a.tautan;l.target='_blank';l.rel='noopener';k.append(l)}return k}));muncul()}
+$('#cariArsip').oninput=()=>data&&arsip();
+aktif?gambar():baru();
 </script></body></html>
