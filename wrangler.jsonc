@@ -1,0 +1,10 @@
+{
+  "name": "heraldis",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-07-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "services": [{ "binding": "SITUS", "service": "requorion-fdr-web" }],
+  "durable_objects": { "bindings": [{ "name": "BATAS", "class_name": "Batas" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Batas"] }]
+}

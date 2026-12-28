@@ -1,0 +1,52 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heraldis AI</title>
+<style>
+:root{--bg:#0b1630;--panel:#132246;--line:#2a3d6b;--text:#eef2fb;--mute:#a9b6d3;--emas:#d9b45f;--alnitak:#d9b45f;--alnilam:#4c9dff;--mintaka:#e05a5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main,header{max-width:900px;margin:auto;padding:12px 16px}h1{font:600 26px Georgia,serif;margin:4px 0}
+h1 i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:8px;background:var(--alnitak);box-shadow:14px -4px var(--alnilam),28px -8px var(--mintaka)}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.on{border-color:var(--emas);color:var(--emas)}:focus-visible{outline:2px solid var(--emas)}
+.baris{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.baris .isi{flex:1;min-width:0}
+.pesan{white-space:pre-wrap;padding:10px 14px;border-radius:10px;margin:8px 0;background:var(--panel)}.pesan.saya{margin-left:15%;background:#1e3666}
+.kartu{border-left:4px solid var(--c);background:var(--panel);padding:10px 14px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.grid .kartu{margin:0}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;overflow-wrap:anywhere}small{color:var(--mute)}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Heraldis AI<i></i></h1><nav class="baris"><button data-tab="chat">Chat</button><button data-tab="panel">Data negara</button><button data-tab="tulis">Pembuat teks</button></nav></header>
+<main>
+<section id="chat"><div class="baris"><select id="daftar" class="isi" aria-label="Percakapan"></select><button id="baru">Percakapan baru</button><button id="hapus">Hapus</button></div>
+<input id="cari" placeholder="Cari di riwayat" style="width:100%"><div id="isi"></div>
+<form id="f" class="baris"><input id="q" class="isi" maxlength="500" placeholder="Tanya Kai soal negara, ekonomi, atau arsip"><button>Kirim</button></form></section>
+<section id="panel" hidden><div class="baris"><input id="filter" class="isi" placeholder="Cari nama negara atau divisi"></div>
+<div class="baris"><select id="a" class="isi" aria-label="Negara pertama"></select><select id="b" class="isi" aria-label="Negara kedua"></select></div><div id="banding"></div><div id="kartu" class="grid"></div></section>
+<section id="tulis" hidden><div class="baris"><select id="jenis" aria-label="Jenis teks"><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato negara</option></select></div>
+<textarea id="topik" rows="3" maxlength="500" style="width:100%" placeholder="Contoh: pidato pemimpin Republic of Costa tentang pembangunan"></textarea>
+<div class="baris"><button id="buat">Buat draf</button><button id="salin">Salin</button></div><small>Hasilnya draf buatan AI, periksa sebelum dipakai.</small><div id="hasil" class="pesan" hidden></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),el=(tag,teks,cls)=>{const e=document.createElement(tag);e.textContent=teks??'';if(cls)e.className=cls;return e};
+let chats=[];try{chats=JSON.parse(localStorage.getItem('heraldis'))||[]}catch{}
+let aktif=chats[0],data;
+const simpan=()=>{try{localStorage.setItem('heraldis',JSON.stringify(chats))}catch{}};
+function baru(){aktif={judul:'Percakapan baru',p:[]};chats.unshift(aktif);simpan();gambar()}
+function gambar(){const c=$('#cari').value.toLowerCase(),d=$('#daftar');d.replaceChildren();
+ chats.forEach((x,i)=>{if(x!==aktif&&c&&!x.p.some(m=>m.t.toLowerCase().includes(c)))return;const o=el('option',x.judul);o.value=i;o.selected=x===aktif;d.append(o)});
+ $('#isi').replaceChildren(...aktif.p.map(m=>{const v=el('div',m.t,'pesan'+(m.r==='saya'?' saya':''));if(m.r==='kai'){const s=el('button','Salin');s.onclick=()=>{navigator.clipboard.writeText(m.t);s.textContent='Tersalin'};v.append(el('br'),s)}return v}))}
+async function minta(body){try{const r=await fetch('/api/kai',{method:'POST',body:JSON.stringify(body)});return(await r.json()).teks}catch{return'Tidak tersambung. Periksa internet lalu coba lagi.'}}
+$('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim(),k=$('#f button');if(!q||k.disabled)return;const c=aktif,riwayat=c.p.slice(-4);
+ if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:q});$('#q').value='';k.disabled=true;gambar();
+ c.p.push({r:'kai',t:await minta({q,riwayat})});k.disabled=false;simpan();gambar()};
+$('#baru').onclick=baru;$('#cari').oninput=gambar;$('#daftar').onchange=e=>{aktif=chats[e.target.value];gambar()};
+$('#hapus').onclick=e=>{const b=e.target;if(b.textContent==='Hapus'){b.textContent='Yakin hapus?';return}b.textContent='Hapus';chats=chats.filter(x=>x!==aktif);aktif=chats[0];aktif?(simpan(),gambar()):baru()};
+$('#buat').onclick=async()=>{const q=$('#topik').value.trim(),h=$('#hasil');if(!q)return;h.hidden=false;h.textContent='Kai sedang menulis…';$('#buat').disabled=true;h.textContent=await minta({q,jenis:$('#jenis').value});$('#buat').disabled=false};
+$('#salin').onclick=()=>navigator.clipboard.writeText($('#hasil').textContent);
+const F=[['Divisi','divisi'],['Pemimpin','pemimpin'],['Ras','ras'],['Populasi','populasi'],['Pendapatan nominal','nominal'],['Pendapatan riil','riil'],['Kesehatan ekonomi','indeks'],['Kas','kas']];
+const fmt=v=>v===null?'Belum diisi':typeof v==='number'?v.toLocaleString('id-ID'):v;
+function kartu(){const t=$('#filter').value.toLowerCase();$('#kartu').replaceChildren(...data.negara.filter(c=>(c.nama+' '+c.divisi).toLowerCase().includes(t)).map(c=>{const k=el('div','','kartu');k.style.setProperty('--c',`var(--${c.divisi})`);k.append(el('strong',c.nama),...F.map(([l,f])=>el('div',l+': '+fmt(c[f]))));return k}))}
+function banding(){const[x,y]=['#a','#b'].map(s=>data.negara[$(s).value]);const t=el('table');[['Nama','nama'],...F].forEach(([l,f])=>{const r=t.insertRow();[l,fmt(x[f]),fmt(y[f])].forEach(v=>r.insertCell().textContent=v)});$('#banding').replaceChildren(t)}
+async function panel(){if(data)return;$('#kartu').textContent='Memuat data…';try{const r=await fetch('/api/data');if(!r.ok)throw 0;data=await r.json()}catch{$('#kartu').textContent='Data website belum bisa dibaca. Buka tab ini lagi nanti.';return}
+ ['#a','#b'].forEach((s,i)=>{$(s).replaceChildren(...data.negara.map((c,n)=>{const o=el('option',c.nama);o.value=n;o.selected=n===i;return o}));$(s).onchange=banding});banding();kartu()}
+$('#filter').oninput=()=>data&&kartu();
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.tab);if(b.dataset.tab==='panel')panel()});
+$('[data-tab]').click();aktif?gambar():baru();
+</script></body></html>
