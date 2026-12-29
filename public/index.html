@@ -30,6 +30,7 @@ body:not(.mulai) #f{position:static;translate:none;width:auto;max-width:760px;ma
 .jelajah{margin-top:48px}.jelajah h2{font:500 26px Georgia,serif}.jelajah button{text-align:left;min-height:110px;border-radius:18px}.jelajah small{display:block;opacity:.75}
 .mulai .pil,.mulai .jelajah{display:none}.mulai main{padding-bottom:170px}
 @media(min-width:800px){#tombol{display:none}nav{transform:none;visibility:visible;width:104px;padding:16px 8px;border-radius:0;background:#00000066}nav button{font-size:12px;padding:10px 4px}nav button b{display:block;font-size:20px}nav input,nav select{font-size:12px;padding:6px}body{padding-left:104px}#f{left:calc(50% + 52px)}body.mulai #f{width:min(828px,calc(100% - 130px))}}
+.titik i{font-style:normal;animation:kedip 1.2s infinite}.titik i:nth-child(2){animation-delay:.2s}.titik i:nth-child(3){animation-delay:.4s}@keyframes kedip{50%{opacity:.1}}
 </style></head><body>
 <button id="tombol" aria-label="Menu" aria-expanded="false">☰</button>
 <nav id="nav" data-lenis-prevent><button data-tab="chat"><b>✦</b> Chat</button><button data-tab="panel"><b>◎</b> Data negara</button><button data-tab="arsip"><b>▤</b> Arsip Kekaisaran</button><button data-tab="tulis"><b>✎</b> Pembuat teks</button><button id="baru"><b>＋</b> Percakapan baru</button><input id="cari" placeholder="Cari di riwayat"><select id="daftar" aria-label="Riwayat percakapan"></select><button id="hapus">Hapus</button></nav>
@@ -44,22 +45,24 @@ body:not(.mulai) #f{position:static;translate:none;width:auto;max-width:760px;ma
 <div class="baris"><button id="buat">Buat draf</button><button id="salin">Salin</button></div><small style="display:block">Hasilnya draf buatan AI, periksa sebelum dipakai.</small><div id="hasil" class="pesan" hidden></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@11.13.5/dist/motion.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
-<script>
+<script>(()=>{
+
 const $=s=>document.querySelector(s),el=(tag,teks,cls)=>{const e=document.createElement(tag);e.textContent=teks??'';if(cls)e.className=cls;return e};
 let chats=[];try{chats=JSON.parse(localStorage.getItem('heraldis'))||[]}catch{}
 let aktif=chats[0],data;
 const simpan=()=>{try{localStorage.setItem('heraldis',JSON.stringify(chats))}catch{}};
 function baru(){aktif={judul:'Percakapan baru',p:[]};chats.unshift(aktif);simpan();gambar()}
+function tunggu(e){const t=el('span','','titik');t.append(el('i','.'),el('i','.'),el('i','.'));e.replaceChildren('Kai sedang membantu',t)}
 function gambar(){const c=$('#cari').value.toLowerCase(),d=$('#daftar');d.replaceChildren();
  chats.forEach((x,i)=>{if(x!==aktif&&c&&!x.p.some(m=>m.t.toLowerCase().includes(c)))return;const o=el('option',x.judul);o.value=i;o.selected=x===aktif;d.append(o)});
- document.body.classList.toggle('mulai',aktif.p.length>0);$('#isi').replaceChildren(...aktif.p.map(m=>{const v=el('div',m.t,'pesan'+(m.r==='saya'?' saya':''));if(m.r==='kai'){const s=el('button','Salin');s.onclick=()=>{navigator.clipboard.writeText(m.t);s.textContent='Tersalin'};v.append(el('br'),s)}return v}))}
+ document.body.classList.toggle('mulai',aktif.p.length>0);$('#isi').replaceChildren(...aktif.p.map(m=>{const v=el('div',m.t,'pesan'+(m.r==='saya'?' saya':''));if(m.r==='kai'){const s=el('button','Salin');s.onclick=()=>{navigator.clipboard.writeText(m.t);s.textContent='Tersalin'};v.append(el('br'),s)}return v}));if(aktif.sibuk){const v=el('div','','pesan');v.setAttribute('role','status');tunggu(v);$('#isi').append(v)}}
 async function minta(body){try{const r=await fetch('/api/kai',{method:'POST',body:JSON.stringify(body)});return(await r.json()).teks}catch{return'Tidak tersambung. Periksa internet lalu coba lagi.'}}
 $('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim(),k=$('#f button');if(!q||k.disabled)return;const c=aktif,riwayat=c.p.slice(-4);
- if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:q});$('#q').value='';k.disabled=true;gambar();
- c.p.push({r:'kai',t:await minta({q,riwayat,jenis:$('#mode').value})});k.disabled=false;simpan();gambar()};
+ if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:q});$('#q').value='';k.disabled=true;c.sibuk=true;gambar();
+ c.p.push({r:'kai',t:await minta({q,riwayat,jenis:$('#mode').value})});k.disabled=false;delete c.sibuk;simpan();gambar()};
 $('#baru').onclick=()=>{baru();$('[data-tab=chat]').click()};$('#cari').oninput=gambar;$('#daftar').onchange=e=>{aktif=chats[e.target.value];gambar();$('[data-tab=chat]').click()};
 $('#hapus').onclick=e=>{const b=e.target;if(b.textContent==='Hapus'){b.textContent='Yakin hapus?';return}b.textContent='Hapus';chats=chats.filter(x=>x!==aktif);aktif=chats[0];aktif?(simpan(),gambar()):baru()};
-$('#buat').onclick=async()=>{const q=$('#topik').value.trim(),h=$('#hasil');if(!q)return;h.hidden=false;h.textContent='Kai sedang menulis…';$('#buat').disabled=true;h.textContent=await minta({q,jenis:$('#jenis').value});$('#buat').disabled=false};
+$('#buat').onclick=async()=>{const q=$('#topik').value.trim(),h=$('#hasil');if(!q)return;h.hidden=false;tunggu(h);$('#buat').disabled=true;h.textContent=await minta({q,jenis:$('#jenis').value});$('#buat').disabled=false};
 $('#salin').onclick=()=>navigator.clipboard.writeText($('#hasil').textContent);
 const F=[['Divisi','divisi'],['Pemimpin','pemimpin'],['Ras','ras'],['Populasi','populasi'],['Pendapatan nominal','nominal'],['Pendapatan riil','riil'],['Kesehatan ekonomi','indeks'],['Kas','kas']];
 const fmt=v=>v===null?'Belum diisi':typeof v==='number'?v.toLocaleString('id-ID'):v;
@@ -69,6 +72,7 @@ async function panel(){if(data)return;$('#kartu').textContent='Memuat data…';t
  ['#a','#b'].forEach((s,i)=>{$(s).replaceChildren(...data.negara.map((c,n)=>{const o=el('option',c.nama);o.value=n;o.selected=n===i;return o}));$(s).onchange=banding});banding();kartu()}
 $('#filter').oninput=()=>data&&kartu();
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=async()=>{menu(false);scrollTo(0,0);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.tab);const t=b.dataset.tab;if(t==='panel'||t==='arsip'){await panel();if(t==='arsip'&&data)arsip()}muncul()});
+aktif?gambar():baru();
 const menu=b=>{$('#nav').classList.toggle('buka',b);$('#tombol').setAttribute('aria-expanded',b)};
 $('#tombol').onclick=()=>menu(!$('#nav').classList.contains('buka'));
 document.addEventListener('keydown',e=>e.key==='Escape'&&menu(false));
@@ -82,5 +86,6 @@ if(M&&!R){M.animate('#kai',{y:[0,-10,0]},{duration:3.5,repeat:Infinity});documen
 let arsipSiap;
 function arsip(){const t=$('#cariArsip').value.toLowerCase();$('#daftarArsip').replaceChildren(...data.arsip.filter(a=>(a.judul+' '+a.ringkas+' '+a.isi).toLowerCase().includes(t)).map(a=>{const k=el('details','','kartu');k.append(el('summary',a.judul),el('p',a.isi||a.ringkas));if(a.tautan){const l=el('a','Buka dokumen asli');l.href=a.tautan;l.target='_blank';l.rel='noopener';k.append(l)}return k}));muncul()}
 $('#cariArsip').oninput=()=>data&&arsip();
-aktif?gambar():baru();
-</script></body></html>
+
+
+})();</script></body></html>
