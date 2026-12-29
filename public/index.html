@@ -14,12 +14,29 @@ main{max-width:860px;margin:auto;padding:72px 16px 110px}
 .pesan{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 16px;margin:10px 0}.pesan.saya{margin-left:15%;background:#a45be04d}
 .kartu{border-left:4px solid var(--c,#c79bff);padding:12px 16px;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.grid .kartu{margin:0}.kartu p{white-space:pre-wrap}a{color:var(--emas)}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ffffff30;padding:6px;text-align:left;overflow-wrap:anywhere}[hidden]{display:none!important}
+
+body{background:#07020f}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;filter:blur(50px);background:radial-gradient(closest-side at 32% 28%,#8b3dffaa,transparent),radial-gradient(closest-side at 70% 40%,#e05ad477,transparent),radial-gradient(closest-side at 48% 68%,#4a2bd999,transparent),radial-gradient(closest-side at 62% 22%,#f0cf7a33,transparent);animation:alir 14s ease-in-out infinite alternate}
+@keyframes alir{to{transform:translate(5%,-4%) rotate(8deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+main{max-width:1000px}
+.sambut h1{font:500 clamp(30px,6vw,60px)/1.1 Georgia,serif;margin:6px 0}h1 em{color:#d9b8ff}.sambut p{margin:0 0 6px;opacity:.85}
+.sambut svg{width:84px}#kai{width:min(170px,44vw)}
+#f{flex-direction:column;gap:6px;padding:12px;border:1px solid #ffffff38;border-radius:24px;background:#1a0c30b3;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+body:not(.mulai) #f{position:static;translate:none;width:auto;max-width:760px;margin:auto}
+#f input{background:none;border:0;backdrop-filter:none;width:100%;padding:12px 6px;flex:none}
+.alat{display:flex;justify-content:space-between;gap:8px}.alat button{background:#fff;color:#1a0c30;border-radius:99px}
+.pil{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px 0}.pil button{border-radius:99px;font-family:Georgia,serif}
+.jelajah{margin-top:48px}.jelajah h2{font:500 26px Georgia,serif}.jelajah button{text-align:left;min-height:110px;border-radius:18px}.jelajah small{display:block;opacity:.75}
+.mulai .pil,.mulai .jelajah{display:none}.mulai main{padding-bottom:170px}
+@media(min-width:800px){#tombol{display:none}nav{transform:none;visibility:visible;width:104px;padding:16px 8px;border-radius:0;background:#00000066}nav button{font-size:12px;padding:10px 4px}nav button b{display:block;font-size:20px}nav input,nav select{font-size:12px;padding:6px}body{padding-left:104px}#f{left:calc(50% + 52px)}body.mulai #f{width:min(828px,calc(100% - 130px))}}
 </style></head><body>
 <button id="tombol" aria-label="Menu" aria-expanded="false">☰</button>
-<nav id="nav" data-lenis-prevent><button data-tab="chat">Chat</button><button data-tab="panel">Data negara</button><button data-tab="arsip">Arsip Kekaisaran</button><button data-tab="tulis">Pembuat teks</button><button id="baru">Percakapan baru</button><input id="cari" placeholder="Cari di riwayat"><select id="daftar" aria-label="Riwayat percakapan"></select><button id="hapus">Hapus</button></nav>
+<nav id="nav" data-lenis-prevent><button data-tab="chat"><b>✦</b> Chat</button><button data-tab="panel"><b>◎</b> Data negara</button><button data-tab="arsip"><b>▤</b> Arsip Kekaisaran</button><button data-tab="tulis"><b>✎</b> Pembuat teks</button><button id="baru"><b>＋</b> Percakapan baru</button><input id="cari" placeholder="Cari di riwayat"><select id="daftar" aria-label="Riwayat percakapan"></select><button id="hapus">Hapus</button></nav>
 <main>
-<section id="chat"><div class="sambut"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#g)" stroke-width="2"/><path fill="url(#g)" d="M50 8l7 30 22-17-17 22 30 7-30 7 17 22-22-17-7 30-7-30-22 17 17-22-30-7 30-7-17-22 22 17z"/><g fill="#3b1670"><circle cx="43" cy="55" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="57" cy="45" r="3"/></g></svg><h1>Welcome to HERALDIS AI</h1><img id="kai" src="kai.png" alt="Kai, maskot Heraldis"></div><div id="isi"></div>
-<form id="f" class="baris"><input id="q" class="isi" maxlength="500" placeholder="Tanya Kai"><button>Kirim</button></form></section>
+<section id="chat"><div class="sambut"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="url(#g)" stroke-width="2"/><path fill="url(#g)" d="M50 8l7 30 22-17-17 22 30 7-30 7 17 22-22-17-7 30-7-30-22 17 17-22-30-7 30-7-17-22 22 17z"/><g fill="#3b1670"><circle cx="43" cy="55" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="57" cy="45" r="3"/></g></svg><h1>Welcome to <em>HERALDIS AI</em></h1><p>Tanya Kai tentang negara, dekret, dan arsip Kekaisaran.</p><img id="kai" src="kai.png" alt="Kai, maskot Heraldis"></div><div id="isi"></div>
+<form id="f" class="baris"><input id="q" maxlength="500" placeholder="Tanyakan sesuatu kepada Kai…"><div class="alat"><select id="mode" aria-label="Mode"><option value="">Tanya</option><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato</option></select><button>Kirim ✦</button></div></form>
+<div class="pil"><button data-tab="panel">Data negara</button><button data-tab="panel">Bandingkan negara</button><button data-tab="arsip">Arsip Kekaisaran</button><button data-tab="tulis">Pembuat teks</button></div><div class="jelajah"><h2>Jelajahi</h2><div class="grid"><button data-tab="panel"><strong>Negara anggota</strong><small>Pemimpin, populasi, ras, dan ekonomi tiap negara.</small></button><button data-tab="arsip"><strong>Dekret & peraturan</strong><small>Baca arsip resmi Kekaisaran.</small></button><button data-tab="tulis"><strong>Ruang naskah</strong><small>Susun draf berita, dekret, dan pidato.</small></button></div></div></section>
 <section id="panel" hidden><div class="baris"><input id="filter" class="isi" placeholder="Cari nama negara atau divisi"></div><div class="baris"><select id="a" class="isi" aria-label="Negara pertama"></select><select id="b" class="isi" aria-label="Negara kedua"></select></div><div id="banding"></div><div id="kartu" class="grid"></div></section>
 <section id="arsip" hidden><div class="baris"><input id="cariArsip" class="isi" placeholder="Cari dekret, peraturan, titah"></div><div id="daftarArsip">Memuat arsip…</div></section>
 <section id="tulis" hidden><div class="baris"><select id="jenis" aria-label="Jenis teks"><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato negara</option></select></div>
@@ -39,7 +56,7 @@ function gambar(){const c=$('#cari').value.toLowerCase(),d=$('#daftar');d.replac
 async function minta(body){try{const r=await fetch('/api/kai',{method:'POST',body:JSON.stringify(body)});return(await r.json()).teks}catch{return'Tidak tersambung. Periksa internet lalu coba lagi.'}}
 $('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim(),k=$('#f button');if(!q||k.disabled)return;const c=aktif,riwayat=c.p.slice(-4);
  if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:q});$('#q').value='';k.disabled=true;gambar();
- c.p.push({r:'kai',t:await minta({q,riwayat})});k.disabled=false;simpan();gambar()};
+ c.p.push({r:'kai',t:await minta({q,riwayat,jenis:$('#mode').value})});k.disabled=false;simpan();gambar()};
 $('#baru').onclick=()=>{baru();$('[data-tab=chat]').click()};$('#cari').oninput=gambar;$('#daftar').onchange=e=>{aktif=chats[e.target.value];gambar();$('[data-tab=chat]').click()};
 $('#hapus').onclick=e=>{const b=e.target;if(b.textContent==='Hapus'){b.textContent='Yakin hapus?';return}b.textContent='Hapus';chats=chats.filter(x=>x!==aktif);aktif=chats[0];aktif?(simpan(),gambar()):baru()};
 $('#buat').onclick=async()=>{const q=$('#topik').value.trim(),h=$('#hasil');if(!q)return;h.hidden=false;h.textContent='Kai sedang menulis…';$('#buat').disabled=true;h.textContent=await minta({q,jenis:$('#jenis').value});$('#buat').disabled=false};
