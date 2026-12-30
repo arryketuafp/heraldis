@@ -35,17 +35,18 @@ body:not(.mulai) #f{position:static;translate:none;width:auto;max-width:760px;ma
 body:not(.mulai){background:linear-gradient(#1f0456,#33087a 45%,#5a1ca8)}
 body:not(.mulai) main{padding-top:20px}
 @media(max-width:600px){.sambut{margin:40px -16px 0}}
+#lampiran{font-size:14px;overflow-wrap:anywhere}#lampiran button{padding:2px 9px}
 </style></head><body>
 <button id="tombol" aria-label="Menu" aria-expanded="false">☰</button>
 <nav id="nav" data-lenis-prevent><button data-tab="chat"><b>✦</b> Chat</button><button data-tab="panel"><b>◎</b> Data negara</button><button data-tab="arsip"><b>▤</b> Arsip Kekaisaran</button><button data-tab="tulis"><b>✎</b> Pembuat teks</button><button id="baru"><b>＋</b> Percakapan baru</button><input id="cari" placeholder="Cari di riwayat"><select id="daftar" aria-label="Riwayat percakapan"></select><button id="hapus">Hapus</button></nav>
 <main>
 <section id="chat"><div class="sambut"><img src="beranda.jpg" width="1672" height="941" alt="Welcome to Heraldis AI, bersama Kai"></div><div id="isi"></div>
-<form id="f" class="baris"><input id="q" maxlength="500" placeholder="Tanyakan sesuatu kepada Kai…"><div class="alat"><select id="mode" aria-label="Mode"><option value="">Tanya</option><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato</option></select><button>Kirim ✦</button></div></form>
+<form id="f" class="baris"><input id="q" maxlength="1000" placeholder="Tanyakan sesuatu kepada Kai…"><div id="lampiran" hidden><span></span> <button type="button" id="buang" aria-label="Buang file">✕</button></div><div class="alat"><button type="button" id="klip" aria-label="Lampirkan PDF, DOCX, atau TXT (maks 5 MB)" title="PDF, DOCX, TXT, maks 5 MB">📎</button><input id="file" type="file" accept=".pdf,.docx,.txt" hidden><select id="mode" aria-label="Mode"><option value="">Tanya</option><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato</option></select><button>Kirim ✦</button></div></form>
 <div class="pil"><button data-tab="panel">Data negara</button><button data-tab="panel">Bandingkan negara</button><button data-tab="arsip">Arsip Kekaisaran</button><button data-tab="tulis">Pembuat teks</button></div><div class="jelajah"><h2>Jelajahi</h2><div class="grid"><button data-tab="panel"><strong>Negara anggota</strong><small>Pemimpin, populasi, ras, dan ekonomi tiap negara.</small></button><button data-tab="arsip"><strong>Dekret & peraturan</strong><small>Baca arsip resmi Kekaisaran.</small></button><button data-tab="tulis"><strong>Ruang naskah</strong><small>Susun draf berita, dekret, dan pidato.</small></button></div></div></section>
 <section id="panel" hidden><div class="baris"><input id="filter" class="isi" placeholder="Cari nama negara atau divisi"></div><div class="baris"><select id="a" class="isi" aria-label="Negara pertama"></select><select id="b" class="isi" aria-label="Negara kedua"></select></div><div id="banding"></div><div id="kartu" class="grid"></div></section>
 <section id="arsip" hidden><div class="baris"><input id="cariArsip" class="isi" placeholder="Cari dekret, peraturan, titah"></div><div id="daftarArsip">Memuat arsip…</div></section>
 <section id="tulis" hidden><div class="baris"><select id="jenis" aria-label="Jenis teks"><option value="berita">Berita</option><option value="dekret">Dekret</option><option value="pidato">Pidato negara</option></select></div>
-<textarea id="topik" rows="3" maxlength="500" style="width:100%" placeholder="Contoh: pidato pemimpin Republic of Costa tentang pembangunan"></textarea>
+<textarea id="topik" rows="3" maxlength="1000" style="width:100%" placeholder="Contoh: pidato pemimpin Republic of Costa tentang pembangunan"></textarea>
 <div class="baris"><button id="buat">Buat draf</button><button id="salin">Salin</button></div><small style="display:block">Hasilnya draf buatan AI, periksa sebelum dipakai.</small><div id="hasil" class="pesan" hidden></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@11.13.5/dist/motion.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -60,10 +61,14 @@ function tunggu(e){const t=el('span','','titik');t.append(el('i','.'),el('i','.'
 function gambar(){const c=$('#cari').value.toLowerCase(),d=$('#daftar');d.replaceChildren();
  chats.forEach((x,i)=>{if(x!==aktif&&c&&!x.p.some(m=>m.t.toLowerCase().includes(c)))return;const o=el('option',x.judul);o.value=i;o.selected=x===aktif;d.append(o)});
  document.body.classList.toggle('mulai',aktif.p.length>0);$('#isi').replaceChildren(...aktif.p.map(m=>{const v=el('div',m.t,'pesan'+(m.r==='saya'?' saya':''));if(m.r==='kai'){const s=el('button','Salin');s.onclick=()=>{navigator.clipboard.writeText(m.t);s.textContent='Tersalin'};v.append(el('br'),s)}return v}));if(aktif.sibuk){const v=el('div','','pesan');v.setAttribute('role','status');tunggu(v);$('#isi').append(v)}}
-async function minta(body){try{const r=await fetch('/api/kai',{method:'POST',body:JSON.stringify(body)});return(await r.json()).teks}catch{return'Tidak tersambung. Periksa internet lalu coba lagi.'}}
-$('#f').onsubmit=async e=>{e.preventDefault();const q=$('#q').value.trim(),k=$('#f button');if(!q||k.disabled)return;const c=aktif,riwayat=c.p.slice(-4);
- if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:q});$('#q').value='';k.disabled=true;c.sibuk=true;gambar();
- c.p.push({r:'kai',t:await minta({q,riwayat,jenis:$('#mode').value})});k.disabled=false;delete c.sibuk;simpan();gambar()};
+async function minta(body,file){try{let isi=JSON.stringify(body);if(file){isi=new FormData();isi.append('data',JSON.stringify(body));isi.append('file',file)}const r=await fetch('/api/kai',{method:'POST',body:isi});return(await r.json()).teks}catch{return'Tidak tersambung. Periksa internet lalu coba lagi.'}}
+let berkas=null;
+function pilih(f){berkas=f;$('#lampiran').hidden=!f;$('#lampiran span').textContent=f?'📎 '+f.name:'';if(!f)$('#file').value=''}
+$('#klip').onclick=()=>$('#file').click();$('#buang').onclick=()=>pilih(null);
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const salah=!/\.(pdf|docx|txt)$/i.test(f.name)?'Hanya PDF, DOCX, atau TXT':f.size>5*1024*1024?'File terlalu besar, maksimal 5 MB':'';pilih(salah?null:f);if(salah){$('#lampiran').hidden=false;$('#lampiran span').textContent=salah}};
+$('#f').onsubmit=async e=>{e.preventDefault();const file=berkas,q=$('#q').value.trim()||(file?'Tolong rangkum file ini.':''),k=$('#f button:not([type])');if(!q||k.disabled)return;const c=aktif,riwayat=c.p.slice(-4);
+ if(!c.p.length)c.judul=q.slice(0,40);c.p.push({r:'saya',t:file?q+'\n📎 '+file.name:q});pilih(null);$('#q').value='';k.disabled=true;c.sibuk=true;gambar();
+ c.p.push({r:'kai',t:await minta({q,riwayat,jenis:$('#mode').value},file)});k.disabled=false;delete c.sibuk;simpan();gambar()};
 $('#baru').onclick=()=>{baru();$('[data-tab=chat]').click()};$('#cari').oninput=gambar;$('#daftar').onchange=e=>{aktif=chats[e.target.value];gambar();$('[data-tab=chat]').click()};
 $('#hapus').onclick=e=>{const b=e.target;if(b.textContent==='Hapus'){b.textContent='Yakin hapus?';return}b.textContent='Hapus';chats=chats.filter(x=>x!==aktif);aktif=chats[0];aktif?(simpan(),gambar()):baru()};
 $('#buat').onclick=async()=>{const q=$('#topik').value.trim(),h=$('#hasil');if(!q)return;h.hidden=false;tunggu(h);$('#buat').disabled=true;h.textContent=await minta({q,jenis:$('#jenis').value});$('#buat').disabled=false};
